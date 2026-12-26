@@ -1,26 +1,36 @@
-const students = [
-  { nom: "Alami", prenom: "Ahmed", email: "ahmed@example.com" },
-  { nom: "Bennani", prenom: "Sara", email: "sara@example.com" }
-];
+const form = document.getElementById("student-form");
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const message = document.getElementById("message");
+const list = document.getElementById("student-list");
+
+let students = JSON.parse(localStorage.getItem("students") || "[]");
 
 function displayStudents() {
-  const studentList = document.getElementById("student-list");
-  studentList.innerHTML = "";
+  list.replaceChildren();
   students.forEach(student => {
-    const row = document.createElement("tr");
-    row.innerHTML = `<td>${student.nom}</td><td>${student.prenom}</td>`;
-    studentList.appendChild(row);
+    const item = document.createElement("li");
+    item.textContent = `${student.name} – ${student.email}`;
+    list.appendChild(item);
   });
 }
 
-document.getElementById("student-form").addEventListener("submit", function(event) {
+form.addEventListener("submit", function(event) {
   event.preventDefault();
-  const nom = document.getElementById("nom").value.trim();
-  const prenom = document.getElementById("prenom").value.trim();
-  const email = document.getElementById("email").value.trim();
-  students.push({ nom, prenom, email });
+
+  const result = validateStudent(nameInput.value, emailInput.value);
+  message.textContent = result.message;
+
+  if (!result.valid) return;
+
+  students.push({
+    name: nameInput.value.trim(),
+    email: emailInput.value.trim()
+  });
+
+  localStorage.setItem("students", JSON.stringify(students));
   displayStudents();
-  this.reset();
+  form.reset();
 });
 
 displayStudents();
